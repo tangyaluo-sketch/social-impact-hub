@@ -19,7 +19,7 @@
 
 ## 📁 目录结构
 - `index.html` / `app.js` — 六大主导航交互式单页工作台（支持深浅色主题切换）
-- `data/events.json` & `data/events.js` — 419 起社会事件（含省市/全球地理映射）与 7 条跨月暗流
+- `data/events.json` & `data/events.js` — 544 起大中小社会事件（含全网沸腾热搜 + 低曝光盲区、大中小量级与省市/全球地理映射）与 7 条跨月暗流
 - `data/cases.json` & `data/cases.js` — 561 例 SSHI & HYPSM 14 大专业录取活动库
 - `data/ecosystem.json` & `data/ecosystem.js` — 避坑榜(16) + 出口日历(23) + NGO与数据源(18) + 理论武器库(14) + SOP模板(8) + 合规红绿灯(8)
 - `scripts/auto_update_events.py` & `docs/auto-update-workflow.yml` — 自动追踪更新脚本与定时部署配置模板
