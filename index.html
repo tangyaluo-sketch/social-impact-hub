@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>社会事件全景库 × 哈耶普斯麻&SSHI行动孵化台 (v2.0 全功能版)</title>
+  <title>社会事件全景库 × 哈耶普斯麻&SSHI行动孵化台 (v2.1 大中小事件全景版)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root {
@@ -48,11 +48,19 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
     }
     .badge-restricted { background: color-mix(in srgb, var(--error) 14%, transparent); color: var(--error); border: 1px solid color-mix(in srgb, var(--error) 35%, transparent); }
+    .badge-viral { background: linear-gradient(135deg, color-mix(in srgb, #f97316 18%, transparent), color-mix(in srgb, #ef4444 15%, transparent)); color: #ea580c; border: 1px solid color-mix(in srgb, #f97316 45%, transparent); }
+    html.dark .badge-viral { color: #fb923c; }
     .badge-public { background: color-mix(in srgb, var(--warning) 14%, transparent); color: var(--warning); border: 1px solid color-mix(in srgb, var(--warning) 35%, transparent); }
+    .badge-major { background: color-mix(in srgb, #7c3aed 14%, transparent); color: #7c3aed; border: 1px solid color-mix(in srgb, #7c3aed 35%, transparent); }
+    html.dark .badge-major { color: #c4b5fd; }
+    .badge-medium { background: color-mix(in srgb, #0284c7 14%, transparent); color: #0284c7; border: 1px solid color-mix(in srgb, #0284c7 35%, transparent); }
+    html.dark .badge-medium { color: #7dd3fc; }
+    .badge-micro { background: color-mix(in srgb, var(--success) 13%, transparent); color: var(--success); border: 1px solid color-mix(in srgb, var(--success) 30%, transparent); }
     .badge-cat, .chip-school { background: color-mix(in srgb, var(--primary) 13%, transparent); color: var(--primary); border: 1px solid color-mix(in srgb, var(--primary) 30%, transparent); }
     .chip-type { background: color-mix(in srgb, var(--warning) 13%, transparent); color: var(--warning); border: 1px solid color-mix(in srgb, var(--warning) 30%, transparent); }
     .day-selected, .track-active { outline: 2px solid var(--primary); outline-offset: -2px; background: color-mix(in srgb, var(--primary) 9%, var(--card)); }
     .event-pill-restricted { background: color-mix(in srgb, var(--error) 13%, var(--content)); border-left: 3px solid var(--error); }
+    .event-pill-viral { background: color-mix(in srgb, #f97316 14%, var(--content)); border-left: 3px solid #f97316; }
     .event-pill-public, .box-output { background: color-mix(in srgb, var(--primary) 10%, var(--content)); border-left: 3px solid var(--primary); }
     .action-box, .box-replicate, .tl-green { background: color-mix(in srgb, var(--success) 10%, var(--card)); border: 1px solid color-mix(in srgb, var(--success) 32%, transparent); }
     .tl-red { background: color-mix(in srgb, var(--error) 10%, var(--card)); border: 1px solid color-mix(in srgb, var(--error) 32%, transparent); }
@@ -70,7 +78,7 @@
           <span class="w-8 h-8 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center font-bold text-sm shadow-sm">🧭</span>
           <div>
             <div class="text-sm md:text-base font-bold leading-tight">社会事件全景库 × 哈耶普斯麻&SSHI行动孵化台</div>
-            <div class="text-xs text-[var(--muted-foreground)]">419+社会痛点 · 561名校范式 · 跨界碰撞机 · 省市地图 · 竞赛/NGO/理论/SOP全栈工作台</div>
+            <div class="text-xs text-[var(--muted-foreground)]">544+大中小社会事件(沸腾热搜+隐秘盲区) · 561名校范式 · 跨界碰撞机 · 省市/全球雷达</div>
           </div>
         </div>
         <div class="flex items-center gap-1.5 xl:hidden">
@@ -120,18 +128,25 @@
 
       <!-- Shared Event Filter Bar -->
       <section id="eventsFilterBar" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3 shadow-sm">
-        <div class="flex flex-col md:flex-row gap-2.5 items-stretch md:items-center justify-between">
-          <input id="evSearchInput" type="text" placeholder="搜索社会事件关键词 / 省份城市 / 国家（如：揭阳、虐猫、阿富汗、Bibi、霸凌、欠薪、罢工、投毒、溶洞、苏丹…）" class="flex-1 bg-[var(--content)] border border-[var(--card-border)] rounded-lg px-3 py-1.5 text-xs text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)]" />
+        <div class="flex flex-col lg:flex-row gap-2.5 items-stretch lg:items-center justify-between">
+          <input id="evSearchInput" type="text" placeholder="搜索大中小社会事件 / 热搜 / 省市国家（如：西贝、始祖鸟、卢浮宫、AI、医保、骑手、大埔、阿富汗、美国停摆…）" class="flex-1 bg-[var(--content)] border border-[var(--card-border)] rounded-lg px-3 py-1.5 text-xs text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)]" />
           <div class="flex flex-wrap items-center gap-1.5">
+            <select id="evScaleFilter" class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg px-2.5 py-1.5 text-xs text-[var(--foreground)] font-medium">
+              <option value="all">量级：大+中+小全部事件</option>
+              <option value="major">🏔️ 仅看大事件（全国/全球震荡）</option>
+              <option value="medium">🏘️ 仅看中事件（区域/行业争议）</option>
+              <option value="micro">🔍 仅看小事件（社区/个案微切口）</option>
+            </select>
             <select id="evVisFilter" class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg px-2.5 py-1.5 text-xs text-[var(--foreground)]">
-              <option value="all">传播状态：全部事件</option>
+              <option value="all">热度：全部传播层级</option>
+              <option value="viral">💥 仅看沸沸扬扬 / 全网刷屏</option>
+              <option value="public">🔥 仅看公共新闻聚焦</option>
               <option value="restricted">🔇 仅看受限/低曝光/断网封锁</option>
-              <option value="public">🔥 仅看公共焦点事件</option>
             </select>
             <select id="evRegionFilter" class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg px-2.5 py-1.5 text-xs text-[var(--foreground)]">
               <option value="all">地域：全球 + 中国地方</option>
               <option value="domestic">📍 中国国内 / 省市县基层</option>
-              <option value="global">🌍 全球 / 海外封锁区</option>
+              <option value="global">🌍 全球 / 海外各大洲</option>
             </select>
             <button id="evResetBtn" class="px-2.5 py-1.5 rounded-lg border border-[var(--card-border)] hover:bg-[var(--content)] text-xs text-[var(--muted-foreground)]">重置</button>
           </div>
@@ -144,10 +159,11 @@
       <div id="evsub-calendar" class="space-y-4">
         <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 shadow-sm">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-            <span class="text-xs font-medium text-[var(--muted-foreground)]">月份热力跳转轴（支持 2025.09—2026.12 及自定义新增的未来月份）</span>
-            <div class="flex items-center gap-3 text-xs text-[var(--muted-foreground)]">
-              <span class="flex items-center gap-1"><span class="inline-block w-2 h-2 rounded-full bg-[var(--error)]"></span>🔇 受限/低曝光</span>
+            <span class="text-xs font-medium text-[var(--muted-foreground)]">月份热力跳转轴（覆盖 2025.09—2026.12 及自定义新增未来月份）</span>
+            <div class="flex flex-wrap items-center gap-3 text-xs text-[var(--muted-foreground)]">
+              <span class="flex items-center gap-1"><span class="inline-block w-2 h-2 rounded-full bg-[#f97316]"></span>💥 沸腾热搜</span>
               <span class="flex items-center gap-1"><span class="inline-block w-2 h-2 rounded-full bg-[var(--primary)]"></span>🔥 公共焦点</span>
+              <span class="flex items-center gap-1"><span class="inline-block w-2 h-2 rounded-full bg-[var(--error)]"></span>🔇 受限/低曝光</span>
             </div>
           </div>
           <div id="monthStrip" class="grid grid-cols-4 sm:grid-cols-8 lg:grid-cols-[repeat(16,minmax(0,1fr))] gap-1.5"></div>
@@ -347,7 +363,7 @@
             <p class="text-xs text-[var(--muted-foreground)]">任意挑选一起真实社会事件 + 您的目标专业方向，自动为您缝合生成三阶落地方案、理论与竞赛出口配对，以及最相似的名校录取先例！</p>
           </div>
           <button id="randomCollideBtn" class="px-3.5 py-2 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold hover:opacity-90">
-            🎲 随机抽一个低曝光痛点碰撞灵感
+            🎲 随机抽取大中小痛点碰撞灵感
           </button>
         </div>
 
@@ -568,8 +584,9 @@ git push</pre>
         <label class="font-semibold">事件标题</label>
         <input id="newEvTitle" type="text" placeholder="简明概括事件核心（10—40字）" class="w-full bg-[var(--content)] border border-[var(--card-border)] rounded-lg px-2.5 py-1.5" />
       </div>
-      <div class="grid grid-cols-3 gap-2 text-xs">
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
         <select id="newEvCat" class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg px-2 py-1.5">
+          <option value="tech_society">🤖 AI·科技·消费热议</option>
           <option value="women">♀️ 女性与性别</option>
           <option value="animal">🐾 动物与反虐待</option>
           <option value="youth">🎒 青少年与校园</option>
@@ -578,13 +595,19 @@ git push</pre>
           <option value="eco">🌿 生态与污染</option>
           <option value="global_crisis">🌍 全球抗争/战区</option>
         </select>
+        <select id="newEvScale" class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg px-2 py-1.5">
+          <option value="major">🏔️ 大事件(全国/全球)</option>
+          <option value="medium">🏘️ 中事件(行业/区域)</option>
+          <option value="micro">🔍 小事件(社区/个案)</option>
+        </select>
         <select id="newEvRegion" class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg px-2 py-1.5">
           <option value="domestic">📍 中国国内/地方</option>
           <option value="global">🌍 全球/海外</option>
         </select>
         <select id="newEvVis" class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg px-2 py-1.5">
+          <option value="viral">💥 沸沸扬扬/热搜</option>
+          <option value="public">🔥 公共新闻焦点</option>
           <option value="restricted">🔇 受限/低曝光</option>
-          <option value="public">🔥 公共焦点</option>
         </select>
       </div>
       <div class="space-y-1 text-xs">
@@ -601,9 +624,9 @@ git push</pre>
     </div>
   </div>
 
-  <script src="./data/events.js"></script>
-  <script src="./data/cases.js"></script>
-  <script src="./data/ecosystem.js"></script>
-  <script src="./app.js"></script>
+  <script src="./data/events.js?v=3"></script>
+  <script src="./data/cases.js?v=3"></script>
+  <script src="./data/ecosystem.js?v=3"></script>
+  <script src="./app.js?v=3"></script>
 </body>
 </html>

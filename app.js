@@ -7,15 +7,28 @@
 
   const CATEGORIES = [
     { id: 'all', label: '全部议题' },
+    { id: 'tech_society', label: '🤖 AI·科技·消费热议' },
     { id: 'animal', label: '🐾 动物生命与反虐待' },
     { id: 'women', label: '♀️ 女性生存与性别' },
-    { id: 'youth', label: '🎒 青少年/幼托/高墙矫治' },
-    { id: 'labor', label: '🛠️ 劳工/基层民生/病患' },
-    { id: 'safety', label: '⚠️ 突发事故与受控治安' },
-    { id: 'eco', label: '🌿 生态污染与护林人' },
-    { id: 'global_crisis', label: '🌍 全球抗争与断网战区' }
+    { id: 'youth', label: '🎒 青少年/教育/校园' },
+    { id: 'labor', label: '🛠️ 劳工/社保/基层民生' },
+    { id: 'safety', label: '⚠️ 突发事故与食安治安' },
+    { id: 'eco', label: '🌿 生态气候与能源争议' },
+    { id: 'global_crisis', label: '🌍 全球政治·战区·社会运动' }
   ];
   const CAT_MAP = Object.fromEntries(CATEGORIES.map(c => [c.id, c.label]));
+
+  const SCALE_META = {
+    major: { label: '🏔️ 大事件', badgeCls: 'badge-major', full: '🏔️ 国家级/全球震荡大事件' },
+    medium: { label: '🏘️ 中事件', badgeCls: 'badge-medium', full: '🏘️ 区域/行业集中争议中事件' },
+    micro: { label: '🔍 小事件', badgeCls: 'badge-micro', full: '🔍 社区/个案微观切口小事件' }
+  };
+  function getScaleMeta(ev) { return SCALE_META[ev.scale] || SCALE_META.medium; }
+  function getVisMeta(ev) {
+    if (ev.vis === 'viral') return { icon: '💥', short: '💥 沸腾热搜', full: '💥 全网沸腾热搜焦点', badgeCls: 'badge-viral', pillCls: 'event-pill-viral' };
+    if (ev.vis === 'restricted') return { icon: '🔇', short: '🔇 受限/低曝光', full: '🔇 受限 / 低曝光 / 信息封锁', badgeCls: 'badge-restricted', pillCls: 'event-pill-restricted' };
+    return { icon: '🔥', short: '🔥 公共焦点', full: '🔥 公共新闻焦点', badgeCls: 'badge-public', pillCls: 'event-pill-public' };
+  }
 
   const SCHOOLS = [
     { id: 'all', label: '全部项目 (SSHI + 哈耶普斯麻)' },
@@ -34,7 +47,7 @@
     "天津", "香港", "台湾", "全国性议题"
   ];
   const GLOBAL_ZONES = [
-    "阿富汗专项", "非洲与断网战区", "东南亚与南亚", "欧洲与俄乌", "北美（美/加）", "拉美与加勒比", "中东与伊朗", "全球跨国议题"
+    "北美（美/加）", "欧洲与俄乌", "东亚与澳新（日/韩/澳）", "东南亚与南亚", "中东与伊朗", "拉美与加勒比", "非洲与断网战区", "阿富汗专项", "全球跨国议题"
   ];
 
   // Theme Init
@@ -104,6 +117,13 @@
       return found.length ? found : ['全国性议题'];
     } else {
       if (txt.includes('阿富汗')) return ['阿富汗专项'];
+      if (/美国|全美|纽约|加州|华盛顿|加拿大|多伦多|卡尔加里/.test(txt)) return ['北美（美/加）'];
+      if (/英国|法国|德国|意大利|西班牙|瑞士|比利时|塞尔维亚|欧洲|乌克兰/.test(txt)) return ['欧洲与俄乌'];
+      if (/日本|东京|韩国|首尔|澳大利亚|悉尼|墨尔本/.test(txt)) return ['东亚与澳新（日/韩/澳）'];
+      if (/印度|尼泊尔|孟加拉|印尼|缅甸|泰国|菲律宾/.test(txt)) return ['东南亚与南亚'];
+      if (/伊朗|加沙|以色列|黎巴嫩|土耳其|中东/.test(txt)) return ['中东与伊朗'];
+      if (/墨西哥|巴西|阿根廷|委内瑞拉|秘鲁|海地/.test(txt)) return ['拉美与加勒比'];
+      if (/苏丹|刚果|尼日利亚|南非|肯尼亚|非洲/.test(txt)) return ['非洲与断网战区'];
       return ['全球跨国议题'];
     }
   }
@@ -125,6 +145,7 @@
     selectedDay: 24,
     selectedEventId: defaultEvId,
     evCat: 'all',
+    evScale: 'all',
     evVis: 'all',
     evRegion: 'all',
     evSearch: '',
@@ -156,11 +177,12 @@
 
   function matchesEv(ev) {
     if (state.evCat !== 'all' && ev.cat !== state.evCat) return false;
+    if (state.evScale !== 'all' && (ev.scale || 'medium') !== state.evScale) return false;
     if (state.evVis !== 'all' && ev.vis !== state.evVis) return false;
     if (state.evRegion !== 'all' && ev.region !== state.evRegion) return false;
     if (state.evSearch.trim() !== '') {
       const q = state.evSearch.trim().toLowerCase();
-      const hay = `${ev.title} ${ev.summary} ${ev.location} ${ev.action} ${ev.dateDisplay} ${(ev.geoTags || []).join(' ')}`.toLowerCase();
+      const hay = `${ev.title} ${ev.summary} ${ev.location} ${ev.action} ${ev.dateDisplay} ${(ev.geoTags || []).join(' ')} ${getScaleMeta(ev).full}`.toLowerCase();
       if (!hay.includes(q)) return false;
     }
     return true;
@@ -194,14 +216,20 @@
     }));
 
     const matched = allEvs.filter(matchesEv);
+    const majCnt = matched.filter(e => (e.scale || 'medium') === 'major').length;
+    const medCnt = matched.filter(e => (e.scale || 'medium') === 'medium').length;
+    const micCnt = matched.filter(e => (e.scale || 'medium') === 'micro').length;
+    const viralCnt = matched.filter(e => e.vis === 'viral').length;
     const resCnt = matched.filter(e => e.vis === 'restricted').length;
     const domCnt = matched.filter(e => e.region === 'domestic').length;
     const gloCnt = matched.filter(e => e.region === 'global').length;
     document.getElementById('evLiveStats').innerHTML = `
       <span>📊 当前命中：<strong class="text-[var(--foreground)]">${matched.length}</strong> / ${allEvs.length} 起</span>
-      <span>🔇 受限/低曝光：<strong class="text-[var(--error)]">${resCnt}</strong> 起</span>
-      <span>📍 国内地方：<strong class="text-[var(--foreground)]">${domCnt}</strong> 起</span>
-      <span>🌍 全球海外：<strong class="text-[var(--foreground)]">${gloCnt}</strong> 起</span>
+      <span>🏔️ 大/中/小：<strong class="text-[var(--foreground)]">${majCnt}</strong> / <strong class="text-[var(--foreground)]">${medCnt}</strong> / <strong class="text-[var(--foreground)]">${micCnt}</strong></span>
+      <span>💥 全网沸腾：<strong class="text-[#ea580c]">${viralCnt}</strong> 起</span>
+      <span>🔇 受限盲区：<strong class="text-[var(--error)]">${resCnt}</strong> 起</span>
+      <span>📍 国内：<strong class="text-[var(--foreground)]">${domCnt}</strong></span>
+      <span>🌍 全球：<strong class="text-[var(--foreground)]">${gloCnt}</strong></span>
     `;
   }
 
@@ -215,15 +243,19 @@
     strip.innerHTML = months.map((m) => {
       const mEvents = allEvs.filter(e => e.month === m.key && matchesEv(e));
       const resCount = mEvents.filter(e => e.vis === 'restricted').length;
+      const viralCount = mEvents.filter(e => e.vis === 'viral').length;
       const isCurrent = m.key === state.monthKey;
       const baseCls = isCurrent
         ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)] font-bold'
         : 'bg-[var(--content)] text-[var(--foreground)] border-[var(--card-border)] hover:border-[var(--primary)]';
       return `
         <button data-mkey="${m.key}" class="month-chip rounded-lg border px-2 py-1.5 text-left transition-all ${baseCls}">
-          <div class="flex items-center justify-between">
+          <div class="flex items-center justify-between gap-0.5">
             <span class="text-xs font-mono">${m.short}</span>
-            ${resCount > 0 ? `<span class="inline-block w-2 h-2 rounded-full ${isCurrent ? 'bg-[var(--primary-foreground)]' : 'bg-[var(--error)]'}"></span>` : ''}
+            <span class="flex items-center gap-0.5">
+              ${viralCount > 0 ? `<span class="inline-block w-1.5 h-1.5 rounded-full ${isCurrent ? 'bg-[var(--primary-foreground)]' : 'bg-[#f97316]'}"></span>` : ''}
+              ${resCount > 0 ? `<span class="inline-block w-1.5 h-1.5 rounded-full ${isCurrent ? 'bg-[var(--primary-foreground)]' : 'bg-[var(--error)]'}"></span>` : ''}
+            </span>
           </div>
           <div class="text-xs mt-0.5 ${isCurrent ? 'opacity-90' : 'text-[var(--muted-foreground)]'}">${mEvents.length} 起</div>
         </button>
@@ -240,9 +272,10 @@
     const mObj = months[mIdx];
     const monthEvents = allEvs.filter(e => e.month === mObj.key && matchesEv(e));
     const restrictedCount = monthEvents.filter(e => e.vis === 'restricted').length;
+    const viralCountM = monthEvents.filter(e => e.vis === 'viral').length;
 
     document.getElementById('currentMonthTitle').textContent = mObj.label;
-    document.getElementById('currentMonthStats').textContent = `本月共 ${monthEvents.length} 起事件（含 ${restrictedCount} 起 🔇受限/低曝光）`;
+    document.getElementById('currentMonthStats').textContent = `本月共 ${monthEvents.length} 起（💥 ${viralCountM} 起全网沸腾 · 🔇 ${restrictedCount} 起受限盲区）`;
     document.getElementById('prevMonthBtn').disabled = mIdx === 0;
     document.getElementById('prevMonthBtn').classList.toggle('opacity-40', mIdx === 0);
     document.getElementById('nextMonthBtn').disabled = mIdx === months.length - 1;
@@ -265,9 +298,10 @@
 
       const pills = shown.map(ev => {
         const hasNote = notesMap[`ev:${ev.id}`] ? '📝' : '';
+        const vm = getVisMeta(ev);
         return `
-          <div data-evid="${ev.id}" data-day="${d}" class="cal-ev-pill cursor-pointer rounded px-1.5 py-0.5 text-xs leading-snug truncate ${ev.vis === 'restricted' ? 'event-pill-restricted' : 'event-pill-public'} hover:opacity-85" title="${escHtml(ev.title)}">
-            ${ev.vis === 'restricted' ? '🔇' : '🔥'}${hasNote} ${escHtml(ev.title)}
+          <div data-evid="${ev.id}" data-day="${d}" class="cal-ev-pill cursor-pointer rounded px-1.5 py-0.5 text-xs leading-snug truncate ${vm.pillCls} hover:opacity-85" title="${escHtml(ev.title)}">
+            ${vm.icon}${hasNote} ${escHtml(ev.title)}
           </div>
         `;
       }).join('');
@@ -311,15 +345,21 @@
     const fuzzyList = document.getElementById('monthFuzzyList');
     fuzzyList.innerHTML = fuzzyEvents.length === 0
       ? `<div class="col-span-2 text-xs text-[var(--muted-foreground)] py-1">本月暂无跨旬无具体日期事件（点击右上角「＋随手记新事件」可随时为本月录入新动态）。</div>`
-      : fuzzyEvents.map(ev => `
+      : fuzzyEvents.map(ev => {
+        const vm = getVisMeta(ev);
+        const sm = getScaleMeta(ev);
+        return `
         <div data-evid="${ev.id}" class="fuzzy-card cursor-pointer rounded-lg border p-2.5 space-y-1 transition-all ${state.selectedEventId === ev.id ? 'border-[var(--primary)] day-selected' : 'border-[var(--card-border)] bg-[var(--content)] hover:border-[var(--primary)]'}">
           <div class="flex items-center justify-between gap-2 text-xs">
             <span class="font-mono text-[var(--muted-foreground)]">${escHtml(ev.dateDisplay)}</span>
-            <span class="${ev.vis === 'restricted' ? 'badge-restricted' : 'badge-public'} px-1.5 py-0.5 rounded text-xs">${ev.vis === 'restricted' ? '🔇 受限/低曝光' : '🔥 公共焦点'}</span>
+            <span class="flex items-center gap-1">
+              <span class="${sm.badgeCls} px-1.5 py-0.5 rounded text-xs">${sm.label}</span>
+              <span class="${vm.badgeCls} px-1.5 py-0.5 rounded text-xs">${vm.short}</span>
+            </span>
           </div>
           <div class="text-xs font-semibold leading-snug">${escHtml(ev.title)}</div>
         </div>
-      `).join('');
+      `; }).join('');
     fuzzyList.querySelectorAll('.fuzzy-card').forEach(c => c.addEventListener('click', () => {
       state.selectedDay = null;
       state.selectedEventId = c.dataset.evid;
@@ -330,16 +370,20 @@
     const fullList = document.getElementById('monthFullList');
     fullList.innerHTML = monthEvents.length === 0
       ? `<div class="py-4 text-xs text-[var(--muted-foreground)]">本月暂未收录事件，您可以点击右上角「＋ 随手记新事件」录入 ${mObj.label} 最新发生的社会事件！</div>`
-      : monthEvents.map(ev => `
+      : monthEvents.map(ev => {
+        const vm = getVisMeta(ev);
+        const sm = getScaleMeta(ev);
+        return `
         <div data-evid="${ev.id}" data-day="${ev.day || ''}" class="m-row cursor-pointer py-2 px-2 rounded flex items-start justify-between gap-2 transition-colors ${state.selectedEventId === ev.id ? 'bg-[var(--content)] font-semibold' : 'hover:bg-[var(--content)]'}">
           <div class="flex items-start gap-2 min-w-0">
             <span class="text-xs font-mono shrink-0 text-[var(--muted-foreground)] w-24 truncate">${escHtml(ev.dateDisplay)}</span>
-            <span class="text-xs shrink-0">${ev.vis === 'restricted' ? '🔇' : '🔥'}</span>
+            <span class="text-xs shrink-0" title="${sm.full}">${vm.icon}</span>
+            <span class="text-xs shrink-0 ${sm.badgeCls} px-1 rounded">${sm.label.replace(/^[^ ]+ /, '')}</span>
             <span class="text-xs leading-snug">${escHtml(ev.title)} ${ev.isCustom ? '<span class="badge-cat px-1 rounded text-xs">自建</span>' : ''}</span>
           </div>
           <span class="text-xs shrink-0 text-[var(--muted-foreground)] hidden sm:inline">${escHtml(ev.location)}</span>
         </div>
-      `).join('');
+      `; }).join('');
     fullList.querySelectorAll('.m-row').forEach(r => r.addEventListener('click', () => {
       state.selectedEventId = r.dataset.evid;
       state.selectedDay = r.dataset.day ? parseInt(r.dataset.day, 10) : null;
@@ -354,26 +398,31 @@
     const isSaved = savedEvs.has(ev.id);
     const noteObj = notesMap[`ev:${ev.id}`];
 
+    const evVm = getVisMeta(ev);
+    const evSm = getScaleMeta(ev);
     const daySwitcher = dayEvents.length > 1 ? `
       <div class="pb-2.5 border-b border-[var(--card-border)] space-y-1.5">
         <div class="text-xs font-semibold text-[var(--muted-foreground)]">${mObj.month}月${state.selectedDay}日 共 ${dayEvents.length} 起事件（点击切换）：</div>
         <div class="flex flex-col gap-1">
-          ${dayEvents.map(de => `
+          ${dayEvents.map(de => {
+            const dvm = getVisMeta(de);
+            return `
             <button data-switchid="${de.id}" class="day-sub-btn text-left px-2.5 py-1.5 rounded-lg text-xs border transition-colors truncate ${de.id === ev.id ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)] font-semibold' : 'bg-[var(--content)] border-[var(--card-border)] hover:border-[var(--primary)]'}">
-              ${de.vis === 'restricted' ? '🔇' : '🔥'} ${escHtml(de.title)}
+              ${dvm.icon} [${getScaleMeta(de).label}] ${escHtml(de.title)}
             </button>
-          `).join('')}
+          `; }).join('')}
         </div>
       </div>
     ` : '';
 
     panel.innerHTML = `
       ${daySwitcher}
-      <div class="flex flex-wrap items-center justify-between gap-2">
+      <div class="flex flex-wrap items-center justify-between gap-1.5">
         <span class="text-xs font-mono px-2 py-0.5 rounded bg-[var(--content)] border border-[var(--card-border)]">📅 ${escHtml(ev.dateDisplay)}</span>
-        <span class="text-xs px-2 py-0.5 rounded-full font-medium ${ev.vis === 'restricted' ? 'badge-restricted' : 'badge-public'}">
-          ${ev.vis === 'restricted' ? '🔇 受限 / 低曝光 / 信息封锁' : '🔥 公共舆论焦点'}
-        </span>
+        <div class="flex flex-wrap items-center gap-1">
+          <span class="text-xs px-2 py-0.5 rounded-full font-bold ${evSm.badgeCls}">${evSm.label}</span>
+          <span class="text-xs px-2 py-0.5 rounded-full font-medium ${evVm.badgeCls}">${evVm.full}</span>
+        </div>
       </div>
       <h3 class="text-base font-bold leading-snug pt-1">${escHtml(ev.title)}</h3>
       <div class="flex flex-wrap items-center gap-1.5 text-xs">
@@ -478,12 +527,18 @@
     const listWrap = document.getElementById('geoEventsList');
     listWrap.innerHTML = geoEvs.length === 0
       ? `<div class="col-span-2 text-xs text-[var(--muted-foreground)] py-6 text-center">当前筛选下该区域暂无事件。</div>`
-      : geoEvs.map(ev => `
+      : geoEvs.map(ev => {
+        const vm = getVisMeta(ev);
+        const sm = getScaleMeta(ev);
+        return `
         <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-xl p-3.5 space-y-2 flex flex-col justify-between">
           <div class="space-y-1.5">
-            <div class="flex items-center justify-between gap-2 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
               <span class="font-mono font-semibold">${escHtml(ev.dateDisplay)} · ${escHtml(ev.location)}</span>
-              <span class="${ev.vis === 'restricted' ? 'badge-restricted' : 'badge-public'} px-2 py-0.5 rounded-full text-xs">${ev.vis === 'restricted' ? '🔇受限/低曝光' : '🔥公共焦点'}</span>
+              <span class="flex items-center gap-1">
+                <span class="${sm.badgeCls} px-1.5 py-0.5 rounded-full text-xs font-bold">${sm.label}</span>
+                <span class="${vm.badgeCls} px-2 py-0.5 rounded-full text-xs">${vm.short}</span>
+              </span>
             </div>
             <div class="text-sm font-bold">${escHtml(ev.title)}</div>
             <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${escHtml(ev.summary)}</p>
@@ -493,7 +548,7 @@
             <button data-coljump="${ev.id}" class="geo-col-btn w-full py-1.5 rounded-lg border border-[var(--primary)] text-[var(--primary)] text-xs font-semibold hover:bg-[var(--card)]">⚡ 用这起本地事件去碰撞我的专业方案 →</button>
           </div>
         </div>
-      `).join('');
+      `; }).join('');
 
     listWrap.querySelectorAll('.geo-col-btn').forEach(b => b.addEventListener('click', () => {
       state.colEventId = b.dataset.coljump;
@@ -512,7 +567,8 @@
 
     const matched = getAllEvents().filter(ev => (state.timelineMonth === 'all' || ev.month === state.timelineMonth) && matchesEv(ev));
     const resCnt = matched.filter(e => e.vis === 'restricted').length;
-    document.getElementById('timelineSummaryText').textContent = `当前展示 ${matched.length} 起事件（含 ${resCnt} 起 🔇受限/低曝光事件）`;
+    const viralCnt = matched.filter(e => e.vis === 'viral').length;
+    document.getElementById('timelineSummaryText').textContent = `当前展示 ${matched.length} 起（💥 ${viralCnt} 起全网沸腾 · 🔇 ${resCnt} 起受限盲区）`;
 
     const monthsOrder = state.sortAsc ? [...months] : [...months].reverse();
     const container = document.getElementById('timelineContainer');
@@ -529,15 +585,19 @@
           <div class="pl-1">
             ${mEvs.map(ev => {
               const isSaved = savedEvs.has(ev.id);
+              const vm = getVisMeta(ev);
+              const sm = getScaleMeta(ev);
+              const dotCls = ev.vis === 'viral' ? 'bg-[#f97316]' : ev.vis === 'restricted' ? 'bg-[var(--error)]' : 'bg-[var(--primary)]';
               return `
                 <div class="relative pl-6 pb-4 last:pb-0">
                   <div class="timeline-line absolute left-[7px] top-2 bottom-0 w-[2px]"></div>
-                  <div class="absolute left-0 top-1.5 w-4 h-4 rounded-full border-2 border-[var(--background)] ${ev.vis === 'restricted' ? 'bg-[var(--error)]' : 'bg-[var(--primary)]'}"></div>
+                  <div class="absolute left-0 top-1.5 w-4 h-4 rounded-full border-2 border-[var(--background)] ${dotCls}"></div>
                   <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-2 hover:border-[var(--primary)] transition-colors shadow-sm">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                       <div class="flex flex-wrap items-center gap-1.5">
                         <span class="text-xs font-mono font-bold px-2 py-0.5 rounded bg-[var(--content)] border border-[var(--card-border)]">${escHtml(ev.dateDisplay)}</span>
-                        <span class="text-xs px-2 py-0.5 rounded-full font-medium ${ev.vis === 'restricted' ? 'badge-restricted' : 'badge-public'}">${ev.vis === 'restricted' ? '🔇 受限/低曝光' : '🔥 公共焦点'}</span>
+                        <span class="text-xs px-2 py-0.5 rounded-full font-bold ${sm.badgeCls}">${sm.label}</span>
+                        <span class="text-xs px-2 py-0.5 rounded-full font-medium ${vm.badgeCls}">${vm.short}</span>
                         <span class="badge-cat text-xs px-2 py-0.5 rounded">${CAT_MAP[ev.cat]}</span>
                         <span class="text-xs text-[var(--muted-foreground)]">📍 ${escHtml(ev.location)}</span>
                       </div>
@@ -834,9 +894,9 @@
       : allEvs;
 
     const evSel = document.getElementById('colEventSelect');
-    evSel.innerHTML = filteredEvs.slice(0, 150).map(e => `
+    evSel.innerHTML = filteredEvs.slice(0, 200).map(e => `
       <option value="${e.id}" ${e.id === state.colEventId ? 'selected' : ''}>
-        [${e.dateDisplay}] ${e.vis === 'restricted' ? '🔇' : '🔥'} ${escHtml(e.title)} (${escHtml(e.location)})
+        [${e.dateDisplay}] ${getVisMeta(e).icon}[${getScaleMeta(e).label.replace(/^[^ ]+ /, '')}] ${escHtml(e.title)} (${escHtml(e.location)})
       </option>
     `).join('');
 
@@ -851,13 +911,14 @@
 
     // Match top 4 most relevant real cases in that major track
     const catKeywords = {
+      tech_society: ['AI', '算法', '平台', '开源', '模型', '消费', '医保', '数据中心', '智驾', '数字'],
       animal: ['动物', '鸟', '猫', '犬', '狗', '生态', '野生', '物种'],
       women: ['女', '性别', '母', '家暴', '产妇', '月经', '婚'],
-      youth: ['童', '学生', '校园', '青少年', '乡村中学', '特教', '自闭', '抑郁'],
-      labor: ['工', '骑手', '摊', '老', '农', '租客', '残障', '盲', '视障', '尘肺', '医'],
-      safety: ['安全', '灾', '火', '急救', '盲道', '轮椅', '监测', '泄漏'],
-      eco: ['水', '污染', '林', '碳', '垃圾', '壁画', '酸', '农', '矿'],
-      global_crisis: ['难民', '战', '移民', '跨国', '断网', '方言', '口述']
+      youth: ['童', '学生', '校园', '青少年', '乡村中学', '特教', '自闭', '抑郁', '师范'],
+      labor: ['工', '骑手', '摊', '老', '农', '租客', '残障', '盲', '视障', '尘肺', '医', '社保'],
+      safety: ['安全', '灾', '火', '急救', '盲道', '轮椅', '监测', '泄漏', '食安'],
+      eco: ['水', '污染', '林', '碳', '垃圾', '壁画', '酸', '农', '矿', '气候'],
+      global_crisis: ['难民', '战', '移民', '跨国', '断网', '方言', '口述', '选', '抗议']
     }[ev.cat] || [];
 
     const scoredCases = CASES.filter(c => c.track_id === track.id).map(c => {
@@ -870,7 +931,7 @@
 
     // Match recommended theory
     const matchedTheory = (ECO.theories || [])[
-      ev.cat === 'women' ? 2 : ev.cat === 'animal' ? 6 : ev.cat === 'eco' ? 4 : ev.cat === 'youth' ? 7 : ev.cat === 'global_crisis' ? 3 : 0
+      ev.cat === 'women' ? 2 : ev.cat === 'animal' ? 6 : ev.cat === 'eco' ? 4 : ev.cat === 'youth' ? 7 : ev.cat === 'global_crisis' ? 3 : ev.cat === 'tech_society' ? 8 : 0
     ] || (ECO.theories || [])[0];
 
     const blueprintKey = `col:${ev.id}:${track.id}`;
@@ -1255,11 +1316,13 @@
   });
 
   document.getElementById('evSearchInput').addEventListener('input', e => { state.evSearch = e.target.value; renderAll(); });
+  document.getElementById('evScaleFilter').addEventListener('change', e => { state.evScale = e.target.value; renderAll(); });
   document.getElementById('evVisFilter').addEventListener('change', e => { state.evVis = e.target.value; renderAll(); });
   document.getElementById('evRegionFilter').addEventListener('change', e => { state.evRegion = e.target.value; renderAll(); });
   document.getElementById('evResetBtn').addEventListener('click', () => {
-    state.evCat = 'all'; state.evVis = 'all'; state.evRegion = 'all'; state.evSearch = ''; state.timelineMonth = 'all';
+    state.evCat = 'all'; state.evScale = 'all'; state.evVis = 'all'; state.evRegion = 'all'; state.evSearch = ''; state.timelineMonth = 'all';
     document.getElementById('evSearchInput').value = '';
+    document.getElementById('evScaleFilter').value = 'all';
     document.getElementById('evVisFilter').value = 'all';
     document.getElementById('evRegionFilter').value = 'all';
     renderAll();
@@ -1294,8 +1357,8 @@
   document.getElementById('colEventSelect').addEventListener('change', e => { state.colEventId = e.target.value; renderCollider(); });
   document.getElementById('colMajorSelect').addEventListener('change', e => { state.colMajorId = e.target.value; renderCollider(); });
   document.getElementById('randomCollideBtn').addEventListener('click', () => {
-    const pool = getAllEvents().filter(e => e.vis === 'restricted');
-    const pick = pool[Math.floor(Math.random() * pool.length)] || getAllEvents()[0];
+    const pool = getAllEvents();
+    const pick = pool[Math.floor(Math.random() * pool.length)] || pool[0];
     state.colEventId = pick.id;
     state.colFilter = '';
     document.getElementById('colEvFilter').value = '';
@@ -1322,6 +1385,7 @@
     if (!title) { alert('请填写事件标题'); return; }
     const loc = document.getElementById('newEvLoc').value.trim() || '未注明地点';
     const cat = document.getElementById('newEvCat').value;
+    const scale = document.getElementById('newEvScale').value;
     const region = document.getElementById('newEvRegion').value;
     const vis = document.getElementById('newEvVis').value;
     const summary = document.getElementById('newEvSummary').value.trim() || title;
@@ -1336,6 +1400,7 @@
       dateDisplay: dt,
       title,
       cat,
+      scale,
       region,
       location: loc,
       vis,
